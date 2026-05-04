@@ -7,7 +7,6 @@ const {
   BookCopy,
   User,
   Fine,
-  LibrarySettings,
   Author,
   Genre,
   Reservation,
@@ -17,6 +16,7 @@ const { requireRole } = require("../middleware/requireRole");
 const { refreshBookCopyCounts } = require("../services/bookCopyCounts");
 const { syncActiveOverdueFines } = require("../services/syncActiveOverdueFines");
 const { expireReadyReservations, promoteQueueForBook } = require("../services/reservationQueue");
+const { getRequiredLibrarySettings } = require("../services/librarySettings");
 
 const router = express.Router();
 
@@ -245,9 +245,7 @@ router.post("/", requireRole("librarian"), async (req, res) => {
       return res.status(400).json({ error: "Нет доступных экземпляров" });
     }
 
-    const settingsRow =
-      (await LibrarySettings.findOne({ order: [["id", "DESC"]], transaction: t })) ||
-      (await LibrarySettings.create({ loan_period_days: 14, reservation_hold_days: 2, fine_per_day: 50 }, { transaction: t }));
+    const settingsRow = await getRequiredLibrarySettings({ transaction: t });
 
     const issued_at = new Date();
     const due = addDays(issued_at, settingsRow.loan_period_days);
@@ -345,9 +343,7 @@ async function returnLoanHandler(req, res) {
     }
 
     const returned_at = new Date();
-    const settingsRow =
-      (await LibrarySettings.findOne({ order: [["id", "DESC"]], transaction: t })) ||
-      (await LibrarySettings.create({ loan_period_days: 14, reservation_hold_days: 2, fine_per_day: 50 }, { transaction: t }));
+    const settingsRow = await getRequiredLibrarySettings({ transaction: t });
 
     const days_overdue = overdueDays(loan.due_date, returned_at);
     const settingsId = Number(settingsRow.id);

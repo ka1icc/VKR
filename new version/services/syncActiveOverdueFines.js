@@ -1,5 +1,6 @@
 const { Op } = require("sequelize");
-const { Loan, Fine, LibrarySettings } = require("../models");
+const { Loan, Fine } = require("../models");
+const { getRequiredLibrarySettings } = require("./librarySettings");
 
 function overdueDaysFromDueToDate(dueDateStr, refDate) {
   const due = new Date(dueDateStr);
@@ -15,10 +16,7 @@ function overdueDaysFromDueToDate(dueDateStr, refDate) {
  * сумма = дней просрочки × ставка (из настроек). Пока статус unpaid — пересчитывается ежедневно.
  */
 async function syncActiveOverdueFines() {
-  let settingsRow = await LibrarySettings.findOne({ order: [["id", "DESC"]] });
-  if (!settingsRow) {
-    settingsRow = await LibrarySettings.create({ loan_period_days: 14, reservation_hold_days: 2, fine_per_day: 50 });
-  }
+  const settingsRow = await getRequiredLibrarySettings();
   const settingsId = Number(settingsRow.id);
   const finePerDay = Number(settingsRow.fine_per_day);
 

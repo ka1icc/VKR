@@ -3,8 +3,9 @@ const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
-const { sequelize, LibrarySettings, User, Genre } = require("./models");
+const { sequelize, User, Genre } = require("./models");
 const { ensureDbSchema } = require("./services/ensureDbSchema");
+const { ensureLibrarySettingsSeed } = require("./services/librarySettings");
 
 const DEFAULT_GENRES = [
   "Роман",
@@ -69,13 +70,9 @@ async function bootstrap() {
     console.log("Sequelize sync выполнен (SYNC_DB=true)");
   }
 
-  const settingsCount = await LibrarySettings.count();
-  if (settingsCount === 0) {
-    await LibrarySettings.create({ loan_period_days: 14, reservation_hold_days: 2, fine_per_day: 50 });
-    console.log("Созданы настройки библиотеки по умолчанию");
-  }
-
   await ensureDbSchema(sequelize);
+  const settingsRow = await ensureLibrarySettingsSeed();
+  if (settingsRow) console.log("Проверены настройки библиотеки по умолчанию");
 
   for (const name of DEFAULT_GENRES) {
     await Genre.findOrCreate({ where: { name } });

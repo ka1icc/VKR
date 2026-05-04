@@ -1,8 +1,9 @@
 const express = require("express");
-const { Fine, Loan, LibrarySettings, Book, Author, User } = require("../models");
+const { Fine, Loan, Book, Author, User } = require("../models");
 const { syncActiveOverdueFines } = require("../services/syncActiveOverdueFines");
 const { requireAuth } = require("../middleware/auth");
 const { requireRole } = require("../middleware/requireRole");
+const { getRequiredLibrarySettings } = require("../services/librarySettings");
 
 const router = express.Router();
 
@@ -86,11 +87,9 @@ router.post("/from-loan/:loanId", requireRole("admin", "librarian"), async (req,
     const existing = await Fine.findOne({ where: { loan_id: loanId } });
     if (existing) return res.status(409).json({ error: "Штраф по этой выдаче уже есть" });
 
-    const settingsRow =
-      (await LibrarySettings.findOne({ order: [["id", "DESC"]] })) ||
-      (await LibrarySettings.create({ loan_period_days: 14, reservation_hold_days: 2, fine_per_day: 50 }));
+    const settingsRow = await getRequiredLibrarySettings();
     const settingsId = Number(settingsRow.id);
-    const finePerDay = Number(settingsRow?.fine_per_day ?? 50);
+    const finePerDay = Number(settingsRow.fine_per_day);
 
     const due = new Date(loan.due_date);
     const ret = new Date(loan.returned_at);

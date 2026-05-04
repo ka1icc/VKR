@@ -1,5 +1,5 @@
 const express = require("express");
-const { Reservation, Book, User, Author, Genre, LibrarySettings, sequelize } = require("../models");
+const { Reservation, Book, User, Author, Genre, sequelize } = require("../models");
 const { requireAuth } = require("../middleware/auth");
 const { requireRole } = require("../middleware/requireRole");
 const { userFullName } = require("../utils/userLabel");
@@ -8,6 +8,7 @@ const {
   cancelReservationById,
   expireReadyReservations,
 } = require("../services/reservationQueue");
+const { getRequiredLibrarySettings } = require("../services/librarySettings");
 
 const router = express.Router();
 router.use(requireAuth);
@@ -48,9 +49,9 @@ router.get("/my", requireRole("reader"), async (req, res) => {
 
     const activeReservations = list.filter((r) => r.status === "active" && Number(r.book_id));
     if (activeReservations.length > 0) {
-      const settingsRow = await LibrarySettings.findOne({ order: [["id", "DESC"]] });
-      const loanPeriodDaysRaw = Number(settingsRow?.loan_period_days ?? 14);
-      const reservationHoldDaysRaw = Number(settingsRow?.reservation_hold_days ?? 2);
+      const settingsRow = await getRequiredLibrarySettings();
+      const loanPeriodDaysRaw = Number(settingsRow.loan_period_days);
+      const reservationHoldDaysRaw = Number(settingsRow.reservation_hold_days);
       const loanPeriodDays = Number.isFinite(loanPeriodDaysRaw) && loanPeriodDaysRaw > 0 ? loanPeriodDaysRaw : 14;
       const reservationHoldDays =
         Number.isFinite(reservationHoldDaysRaw) && reservationHoldDaysRaw > 0 ? reservationHoldDaysRaw : 2;

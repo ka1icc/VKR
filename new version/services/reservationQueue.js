@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
-const { sequelize, Reservation, BookCopy, LibrarySettings } = require("../models");
+const { sequelize, Reservation, BookCopy } = require("../models");
 const { refreshBookCopyCounts } = require("./bookCopyCounts");
+const { getRequiredLibrarySettings } = require("./librarySettings");
 
 const DEFAULT_READY_TTL_DAYS = 2;
 
@@ -9,11 +10,8 @@ function expiresAtFromNow(days = DEFAULT_READY_TTL_DAYS) {
 }
 
 async function getReservationHoldDays(transaction) {
-  const row = await LibrarySettings.findOne({
-    order: [["id", "DESC"]],
-    transaction,
-  });
-  const days = Number(row?.reservation_hold_days ?? DEFAULT_READY_TTL_DAYS);
+  const row = await getRequiredLibrarySettings({ transaction });
+  const days = Number(row.reservation_hold_days);
   return Number.isFinite(days) && days > 0 ? days : DEFAULT_READY_TTL_DAYS;
 }
 
