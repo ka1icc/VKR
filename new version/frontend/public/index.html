@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Библиотека</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="page-frame" id="page-frame">
+    <header class="site-header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Библиотека</div>
+      <nav class="nav" id="main-nav"></nav>
+      <div class="auth-bar" id="auth-bar"></div>
+    </header>
+
+    <main class="main">
+      <section id="section-home" class="section section--hero">
+        <h1><span class="title-accent">Добро</span> пожаловать</h1>
+        <p class="lead" id="home-lead">
+          Веб-приложение для учёта книг, читателей, выдач и штрафов. Войдите или зарегистрируйтесь как читатель.
+        </p>
+        <div id="guest-home-cta" class="guest-cta hidden"></div>
+        <div id="guest-home-catalog" class="guest-catalog hidden"></div>
+        <div id="dashboard-cards" class="cards hidden"></div>
+      </section>
+
+      <section id="section-books" class="section hidden">
+        <h1 id="books-section-heading"><span class="title-accent">Книги</span> в каталоге</h1>
+        <div class="toolbar">
+          <input type="search" id="book-search" placeholder="Название, ISBN, автор или жанр" />
+          <button type="button" id="book-search-btn">Найти</button>
+        </div>
+        <div id="books-admin" class="panel hidden"></div>
+        <div id="books-list" class="books-catalog-list"></div>
+      </section>
+
+      <section id="section-authors" class="section hidden">
+        <h1><span class="title-accent">Авторы</span></h1>
+        <div class="toolbar">
+          <input type="search" id="author-search" placeholder="Поиск по фамилии, имени или отчеству" />
+          <button type="button" id="author-search-btn">Найти</button>
+        </div>
+        <div id="authors-admin" class="panel hidden"></div>
+        <div id="authors-list" class="table-wrap"></div>
+      </section>
+
+      <section id="section-genres" class="section hidden">
+        <h1><span class="title-accent">Жанры</span></h1>
+        <div id="genres-admin" class="panel"></div>
+        <div id="genres-list" class="table-wrap"></div>
+      </section>
+
+      <section id="section-readers" class="section hidden">
+        <h1><span class="title-accent">Читатели</span></h1>
+        <div id="readers-role-tabs" class="tabs hidden"></div>
+        <div class="toolbar">
+          <input type="search" id="reader-search" placeholder="Поиск по имени или email" />
+          <button type="button" id="reader-search-btn">Найти</button>
+        </div>
+        <div class="loans-filters hidden" id="readers-status-filters"></div>
+        <div id="readers-list" class="table-wrap"></div>
+      </section>
+
+      <section id="section-loans" class="section hidden">
+        <h1><span class="title-accent">Выдачи</span> книг</h1>
+        <div id="loans-librarian" class="panel hidden"></div>
+        <div class="loans-filters toolbar hidden" id="loans-filters"></div>
+        <div id="loans-list" class="table-wrap"></div>
+      </section>
+
+      <section id="section-fines" class="section hidden">
+        <h1><span class="title-accent">Штрафы</span></h1>
+        <div id="fines-list" class="table-wrap"></div>
+      </section>
+
+      <section id="section-reservations" class="section hidden">
+        <h1><span class="title-accent">Мои брони</span></h1>
+        <p class="muted">Раздел бронирований.</p>
+        <div id="reservations-list" class="table-wrap"></div>
+      </section>
+
+      <section id="section-settings" class="section hidden">
+        <h1><span class="title-accent">Настройки</span> библиотеки</h1>
+        <form id="settings-form" class="form-grid"></form>
+      </section>
+
+    </main>
+    </div>
+
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="1"></div>
+      <div class="modal-card">
+        <button type="button" class="modal-close" data-close="1" aria-label="Закрыть">×</button>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
+    <script src="/js/app.js" defer></script>
+  </body>
+</html>
